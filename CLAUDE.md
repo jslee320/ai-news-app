@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`, 화면의 기준 문서는 `ui.md`(색상 토큰, 레이아웃, 컴포넌트, 상태별 화면). **화면이나 스타일을 만들거나 고치기 전에 `ui.md`를 읽고 따른다.**
 
-현재는 4단계(Claude 번역·요약·분류)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어, 데이터, RSS 수집, 처리 분할, 부분 실패, Claude API를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(`@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
+현재는 5단계(카테고리 필터와 관리, 재분류)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어, 데이터, RSS 수집, 처리 분할, 부분 실패, Claude API, 카테고리를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(`@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
 
 ## 명령어
 
@@ -32,12 +32,13 @@ npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으�
 
 흐름: '뉴스 가져오기' 버튼 → RSS 수집 → URL 기준 중복 제거 후 저장 → Claude 번역·요약·분류 → 카드 목록 → 선택한 카드만 Notion 저장.
 
-- **접근 제어:** 허용된 본인 계정 하나만 모든 화면과 **모든 API**에 접근한다(Clerk). 새 가입은 막는다. 허용 판정은 `lib/access.ts`(`ALLOWED_USER_ID`). `proxy.ts`가 `/api`를 먼저 막고, 페이지는 각자 `<Suspense>` 안에서 `<AuthGate>`로 감싼다. Route Handler와 Server Action은 안에서도 `auth()`와 `isAllowedUser`로 다시 확인한다.
+- **접근 제어:** 허용된 본인 계정 하나만 모든 화면과 **모든 API**에 접근한다(Clerk). 새 가입은 막는다. 허용 판정은 `lib/access.ts`(`ALLOWED_USER_ID`). `proxy.ts`가 `/api`를 먼저 막고, 페이지는 각자 `<Suspense>` 안에서 `<AuthGate>`로 감싼다. Server Action은 안에서 `lib/session.ts`의 `isAllowedRequest()`로, Route Handler는 `auth()`와 `isAllowedUser`로 다시 확인한다.
 - **데이터:** Neon + Drizzle. 스키마는 `lib/schema.ts`, 클라이언트는 `lib/db.ts`(`neon-http`라 대화형 트랜잭션 불가). 초기 카테고리는 마이그레이션으로 넣었다. `categories`, `articles`(`url` 고유, `status`: pending/done/failed, 카테고리 삭제 시 `categoryId`를 비워 '미분류'), `notion_connection`.
 - **RSS 수집:** 출처는 `lib/feeds.ts`, 요청·변환은 `lib/rss.ts`, 저장은 `lib/collect.ts`. '뉴스 가져오기'는 Server Action(`app/dashboard/actions.ts`)이다. 누른 시각 기준 지난 24시간의 기사만 `pending`으로 저장한다. The Verge는 Atom이며 본문(`content`)이 아닌 `summary`만 쓴다.
 - **처리 분할:** 서버 실행 시간 제한 때문에 새 기사는 5건씩 처리하고 진행률을 표시한다(`lib/process.ts`, 반복은 `components/fetch-news-button.tsx`). `status`를 기준으로, 중간에 끊겨도 남은 것부터 이어서 처리한다. 반복 호출은 transition 밖에서 해야 배치마다 화면이 갱신된다.
 - **부분 실패:** 한 RSS 출처가 실패해도 나머지는 계속 처리하고 실패를 알린다. 처리 실패 기사는 재시도할 수 있다. 거절·잘림·해석 실패만 `failed`로 두고, 키·잔액·한도·서버 오류는 `pending`으로 남긴다.
 - **Claude API:** `lib/summarize.ts`(DB 없음, 테스트 가능). 기사 1건당 요청 1회, 구조화 출력 사용. 키는 `CLAUDE_API_KEY`, 기본 모델 `claude-haiku-5-5`이며 `CLAUDE_MODEL`로 교체한다. `temperature`는 보내지 않는다. 원문 발췌에 없는 내용을 만들지 않는다. 기사 본문 페이지는 수집하지 않는다.
+- **카테고리:** 검사는 `lib/category-input.ts`, 저장은 `lib/categories.ts`, 화면은 `/categories`(추가 모달은 대시보드와 공유). 미분류 재분류는 카테고리만 바꾸며(`lib/process.ts`의 `reclassifyBatch`), 계속 미분류인 기사가 있으므로 남은 수가 아니라 id 커서로 한 번씩만 확인한다. 카테고리가 비어 있으면 모든 기사가 '미분류'가 된다.
 - **Notion:** 호스팅 MCP 서버(`https://mcp.notion.com/mcp`)를 앱이 직접 호출한다. 저장에는 Claude를 거치지 않는다. 도구 이름과 입력 형식은 추측하지 말고 `tools/list`로 확인한다. OAuth 2.0 + PKCE이며, 토큰은 암호화해 DB에 저장하고 갱신 시 새 refresh token을 DB 잠금 아래 저장한다.
 
 ## 규칙

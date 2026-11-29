@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { summarizeBatch } from "./summarize";
+import { classifyBatch, summarizeBatch } from "./summarize";
 
 const categories = [{ id: 7, name: "모델·연구", description: "새 모델" }];
 
@@ -97,6 +97,34 @@ describe("summarizeBatch", () => {
     expect(await statuses(run(respond, ["a", "bad"]))).toEqual([
       "done",
       "failed",
+    ]);
+  });
+});
+
+describe("classifyBatch", () => {
+  const classify = (respond: (title: string) => unknown, titles: string[]) =>
+    classifyBatch(
+      fakeClient(respond),
+      "test-model",
+      titles.map((title, i) => article(i + 1, title)),
+      categories,
+    );
+
+  it("카테고리 id만 돌려주고, 맞는 것이 없으면 null", async () => {
+    const respond = (title: string) =>
+      reply({ category: title === "a" ? "모델·연구" : "미분류" });
+    expect(await classify(respond, ["a", "b"])).toEqual([
+      { id: 1, status: "done", categoryId: 7 },
+      { id: 2, status: "done", categoryId: null },
+    ]);
+  });
+
+  it("기사 탓이 아닌 오류는 pending", async () => {
+    const respond = () => {
+      throw new Anthropic.APIConnectionError({ message: "offline" });
+    };
+    expect(await classify(respond, ["a"])).toMatchObject([
+      { status: "pending" },
     ]);
   });
 });

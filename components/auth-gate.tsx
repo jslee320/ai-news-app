@@ -1,7 +1,9 @@
 import { SignOutButton, UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
+import Link from "next/link";
 import { isAllowedUser } from "@/lib/access";
 import { SignInScreen } from "./sign-in-screen";
+import { focusRing } from "./styles";
 
 // 보호할 화면은 페이지마다 <Suspense> 안에서 이 컴포넌트로 감싼다.
 // 레이아웃은 이동할 때 다시 렌더링되지 않으므로 레이아웃에 두지 않는다.
@@ -15,8 +17,18 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
     <>
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <span className="text-lg font-bold">AI 뉴스 편집기</span>
-          <UserButton />
+          <Link href="/dashboard" className={`text-lg font-bold ${focusRing}`}>
+            AI 뉴스 편집기
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/categories"
+              className={`text-sm text-muted hover:text-foreground ${focusRing}`}
+            >
+              카테고리 관리
+            </Link>
+            <UserButton />
+          </div>
         </div>
       </header>
       {children}

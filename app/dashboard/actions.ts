@@ -1,14 +1,13 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { refresh } from "next/cache";
-import { isAllowedUser } from "@/lib/access";
 import { collectNews } from "@/lib/collect";
 import {
   countPending,
   processPendingBatch,
   retryFailedArticle,
 } from "@/lib/process";
+import { deniedMessage, isAllowedRequest } from "@/lib/session";
 
 type Failure = { ok: false; message: string };
 
@@ -28,19 +27,10 @@ export type ProcessBatchResult =
 
 export type RetryResult = { ok: true } | Failure;
 
-const denied: Failure = {
-  ok: false,
-  message: "허용된 계정으로 다시 로그인해 주세요.",
-};
-
-// Server Action은 직접 호출할 수 있으므로 액션마다 다시 확인한다.
-async function isAllowed() {
-  const { userId } = await auth();
-  return !!userId && isAllowedUser(userId);
-}
+const denied: Failure = { ok: false, message: deniedMessage };
 
 export async function fetchNews(): Promise<FetchNewsResult> {
-  if (!(await isAllowed())) return denied;
+  if (!(await isAllowedRequest())) return denied;
 
   try {
     const result = await collectNews();
@@ -57,7 +47,7 @@ export async function fetchNews(): Promise<FetchNewsResult> {
 }
 
 export async function processBatch(): Promise<ProcessBatchResult> {
-  if (!(await isAllowed())) return denied;
+  if (!(await isAllowedRequest())) return denied;
 
   try {
     const result = await processPendingBatch();
@@ -73,7 +63,7 @@ export async function processBatch(): Promise<ProcessBatchResult> {
 }
 
 export async function retryArticle(id: number): Promise<RetryResult> {
-  if (!(await isAllowed())) return denied;
+  if (!(await isAllowedRequest())) return denied;
 
   const failure: Failure = {
     ok: false,

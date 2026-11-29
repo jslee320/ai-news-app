@@ -4,6 +4,20 @@ import { asc, sql } from "drizzle-orm";
 import { db } from "./db";
 import { articles, categories } from "./schema";
 
+// 만든 순 (ui.md 6.3)
+export async function getCategoryRows() {
+  return db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      description: categories.description,
+    })
+    .from(categories)
+    .orderBy(asc(categories.createdAt), asc(categories.id));
+}
+
+export type CategoryRow = Awaited<ReturnType<typeof getCategoryRows>>[number];
+
 export async function getDashboardData() {
   const [articleRows, categoryRows] = await Promise.all([
     db
@@ -26,10 +40,7 @@ export async function getDashboardData() {
         sql`${articles.publishedAt} desc nulls last`,
         sql`${articles.id} desc`,
       ),
-    db
-      .select({ id: categories.id, name: categories.name })
-      .from(categories)
-      .orderBy(asc(categories.createdAt), asc(categories.id)),
+    getCategoryRows(),
   ]);
 
   return { articles: articleRows, categories: categoryRows };

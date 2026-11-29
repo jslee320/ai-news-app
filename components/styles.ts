@@ -6,6 +6,7 @@ const button = `inline-flex min-h-10 cursor-pointer items-center justify-center 
 
 export const primaryButton = `${button} bg-accent text-accent-foreground hover:opacity-90`;
 export const secondaryButton = `${button} border border-control bg-surface hover:bg-background`;
+export const dangerButton = `${button} border border-danger text-danger hover:bg-background`;
 // 카테고리 색 버튼. categoryColor()가 돌려준 클래스와 함께 쓴다.
 export const categoryButton = `${button} border border-(--category) bg-(--category-soft) text-(--category) hover:opacity-80`;
 

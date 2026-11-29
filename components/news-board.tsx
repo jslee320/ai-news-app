@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DashboardArticle, DashboardCategory } from "@/lib/news";
+import { CategoryDialog } from "./category-dialog";
 import { NewsCard } from "./news-card";
 import { categoryColor, focusRing } from "./styles";
 
@@ -19,9 +20,13 @@ export function NewsBoard({
   articles: DashboardArticle[];
   categories: DashboardCategory[];
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [selected, setFilter] = useState<Filter>("all");
+  const [adding, setAdding] = useState(false);
 
   const names = new Map(categories.map(({ id, name }) => [id, name]));
+  // 선택해 둔 카테고리가 삭제됐으면 '전체'를 보여 준다.
+  const filter =
+    typeof selected === "number" && !names.has(selected) ? "all" : selected;
   const visible = articles.filter((article) => {
     if (filter === "all") return true;
     if (filter === "none") return article.categoryId === null;
@@ -51,16 +56,16 @@ export function NewsBoard({
             {label}
           </button>
         ))}
-        {/* 카테고리 추가는 5단계에서 연결한다. */}
         <button
           type="button"
-          disabled
-          title="아직 준비 중인 기능입니다."
-          className="min-h-10 rounded-full border border-dashed border-control px-4 text-sm font-medium text-muted disabled:cursor-not-allowed disabled:opacity-50"
+          aria-haspopup="dialog"
+          onClick={() => setAdding(true)}
+          className={`min-h-10 cursor-pointer rounded-full border border-dashed border-control px-4 text-sm font-medium text-muted hover:text-foreground ${focusRing}`}
         >
           + 카테고리 추가
         </button>
       </nav>
+      {adding && <CategoryDialog onClose={() => setAdding(false)} />}
 
       {visible.length === 0 ? (
         <p className="py-16 text-center break-keep text-muted">
