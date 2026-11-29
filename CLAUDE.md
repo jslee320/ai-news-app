@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 상태
 
-해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`.
+해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`, 화면의 기준 문서는 `ui.md`(색상 토큰, 레이아웃, 컴포넌트, 상태별 화면). **화면이나 스타일을 만들거나 고치기 전에 `ui.md`를 읽고 따른다.**
 
 현재는 2단계(Neon·Drizzle 스키마와 초기 카테고리)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어와 데이터를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(rss-parser, `@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
 

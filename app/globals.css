@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
+/* 색상 토큰의 기준은 ui.md 2장 */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light dark;
+  --background: #f7f7f8;
+  --surface: #ffffff;
+  --foreground: #18181b;
+  --muted: #5f6068;
+  --border: #e4e4e7;
+  --control: #85868f;
+  --accent: #1d4ed8;
+  --accent-foreground: #ffffff;
+  --accent-soft: #e8eefc;
+  --success: #166534;
+  --danger: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0f1012;
+    --surface: #18191c;
+    --foreground: #ececee;
+    --muted: #a1a2ab;
+    --border: #2c2d32;
+    --control: #6b6c75;
+    --accent: #8ab4ff;
+    --accent-foreground: #0b1220;
+    --accent-soft: #1c2740;
+    --success: #6ee7a0;
+    --danger: #fca5a5;
   }
+}
+
+/* 카테고리 색 (ui.md 2장). .category-N이 --category와 --category-soft를 정한다. */
+.category-1 { --category: #6d28d9; --category-soft: #f5f3ff; }
+.category-2 { --category: #0f766e; --category-soft: #f0fdfa; }
+.category-3 { --category: #c2410c; --category-soft: #fff7ed; }
+.category-4 { --category: #be123c; --category-soft: #fff1f2; }
+.category-5 { --category: #4d7c0f; --category-soft: #f7fee7; }
+.category-6 { --category: #a21caf; --category-soft: #fdf4ff; }
+.category-7 { --category: #92400e; --category-soft: #fffbeb; }
+.category-8 { --category: #0e7490; --category-soft: #ecfeff; }
+
+@media (prefers-color-scheme: dark) {
+  .category-1 { --category: #c4b5fd; --category-soft: #231c3d; }
+  .category-2 { --category: #5eead4; --category-soft: #102b29; }
+  .category-3 { --category: #fdba74; --category-soft: #33200f; }
+  .category-4 { --category: #fda4af; --category-soft: #35161d; }
+  .category-5 { --category: #bef264; --category-soft: #1f2a0f; }
+  .category-6 { --category: #f0abfc; --category-soft: #321536; }
+  .category-7 { --category: #fcd34d; --category-soft: #302608; }
+  .category-8 { --category: #67e8f9; --category-soft: #0c2a31; }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }

@@ -16,7 +16,7 @@ export function SignInScreen() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-2xl font-semibold">AI 뉴스 수집</h1>
+      <h1 className="text-2xl font-semibold">AI 뉴스 편집기</h1>
       <p>로그인해야 사용할 수 있습니다.</p>
       <button
         type="button"

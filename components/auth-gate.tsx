@@ -13,9 +13,11 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-foreground/10 px-6 py-3">
-        <span className="font-semibold">AI 뉴스 수집</span>
-        <UserButton />
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <span className="text-lg font-bold">AI 뉴스 편집기</span>
+          <UserButton />
+        </div>
       </header>
       {children}
     </>
