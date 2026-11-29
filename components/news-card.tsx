@@ -1,4 +1,5 @@
 import type { DashboardArticle } from "@/lib/news";
+import { RetryButton } from "./retry-button";
 import {
   categoryButton,
   categoryColor,
@@ -83,17 +84,27 @@ export function NewsCard({
               ✓ 저장됨
             </span>
           ) : (
-            article.status !== "pending" && (
-              // 다시 시도(4단계)와 Notion 저장(6단계)은 아직 동작하지 않는다.
-              <button
-                type="button"
-                disabled
-                title="아직 준비 중인 기능입니다."
-                className={`ml-auto ${!done && color ? `${categoryButton} ${color}` : secondaryButton}`}
-              >
-                {done ? "Notion 저장" : "다시 시도"}
-              </button>
-            )
+            <>
+              {article.status === "failed" && (
+                <RetryButton
+                  articleId={article.id}
+                  className={
+                    color ? `${categoryButton} ${color}` : secondaryButton
+                  }
+                />
+              )}
+              {done && (
+                // Notion 저장(6단계)은 아직 동작하지 않는다.
+                <button
+                  type="button"
+                  disabled
+                  title="아직 준비 중인 기능입니다."
+                  className={`ml-auto ${secondaryButton}`}
+                >
+                  Notion 저장
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
