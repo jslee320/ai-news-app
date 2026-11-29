@@ -65,7 +65,7 @@ export function NewsBoard({
       {visible.length === 0 ? (
         <p className="py-16 text-center break-keep text-muted">
           {articles.length === 0
-            ? "아직 뉴스가 없습니다."
+            ? "아직 뉴스가 없습니다. '뉴스 가져오기'를 눌러 보세요."
             : "이 카테고리의 뉴스가 없습니다."}
         </p>
       ) : (

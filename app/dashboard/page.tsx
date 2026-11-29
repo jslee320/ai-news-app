@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthGate } from "@/components/auth-gate";
+import { FetchNewsToolbar } from "@/components/fetch-news-button";
 import { NewsBoard } from "@/components/news-board";
-import { primaryButton } from "@/components/styles";
 import { getDashboardData } from "@/lib/news";
 
 export const metadata: Metadata = {
@@ -28,18 +28,9 @@ async function Dashboard() {
 
   return (
     <main className={container}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <FetchNewsToolbar>
         <h1 className="text-xl font-bold">뉴스 {articles.length}건</h1>
-        {/* 뉴스 가져오기는 3단계에서 연결한다. */}
-        <button
-          type="button"
-          disabled
-          title="아직 준비 중인 기능입니다."
-          className={primaryButton}
-        >
-          뉴스 가져오기
-        </button>
-      </div>
+      </FetchNewsToolbar>
       <NewsBoard articles={articles} categories={categories} />
     </main>
   );

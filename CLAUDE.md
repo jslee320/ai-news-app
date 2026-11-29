@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`, 화면의 기준 문서는 `ui.md`(색상 토큰, 레이아웃, 컴포넌트, 상태별 화면). **화면이나 스타일을 만들거나 고치기 전에 `ui.md`를 읽고 따른다.**
 
-현재는 2단계(Neon·Drizzle 스키마와 초기 카테고리)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어와 데이터를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(rss-parser, `@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
+현재는 3단계(RSS 수집과 원문 카드 표시)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어, 데이터, RSS 수집을 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(`@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
 
 ## 명령어
 
@@ -16,9 +16,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npx next typegen && npx tsc --noEmit   # 빌드 없이 타입 검사 (typegen이 LayoutProps 등 전역 타입 생성)
 npm run db:generate                    # lib/schema.ts 변경분으로 drizzle/에 마이그레이션 생성
 npm run db:migrate                     # .env.local의 DATABASE_URL DB에 마이그레이션 적용
+npm test                               # Vitest 전체 실행
+npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으로 하나만 실행
 ```
 
-테스트 러너는 아직 없다. PRD 완료 기준에 단위 테스트 통과가 있으므로, 도입하면 전체 실행과 단일 테스트 실행 명령을 여기에 추가한다.
+테스트는 대상 파일 옆에 `*.test.ts`로 둔다. Vitest 설정 파일이 없어 `@/` 별칭과 `server-only` 모듈은 테스트에서 import할 수 없으므로, 테스트할 로직은 DB와 분리하고 상대 경로로 import한다.
 
 ## Next.js 16 주의점
 
@@ -32,6 +34,7 @@ npm run db:migrate                     # .env.local의 DATABASE_URL DB에 마이
 
 - **접근 제어:** 허용된 본인 계정 하나만 모든 화면과 **모든 API**에 접근한다(Clerk). 새 가입은 막는다. 허용 판정은 `lib/access.ts`(`ALLOWED_USER_ID`). `proxy.ts`가 `/api`를 먼저 막고, 페이지는 각자 `<Suspense>` 안에서 `<AuthGate>`로 감싼다. Route Handler와 Server Action은 안에서도 `auth()`와 `isAllowedUser`로 다시 확인한다.
 - **데이터:** Neon + Drizzle. 스키마는 `lib/schema.ts`, 클라이언트는 `lib/db.ts`(`neon-http`라 대화형 트랜잭션 불가). 초기 카테고리는 마이그레이션으로 넣었다. `categories`, `articles`(`url` 고유, `status`: pending/done/failed, 카테고리 삭제 시 `categoryId`를 비워 '미분류'), `notion_connection`.
+- **RSS 수집:** 출처는 `lib/feeds.ts`, 요청·변환은 `lib/rss.ts`, 저장은 `lib/collect.ts`. '뉴스 가져오기'는 Server Action(`app/dashboard/actions.ts`)이다. 누른 시각 기준 지난 24시간의 기사만 `pending`으로 저장한다. The Verge는 Atom이며 본문(`content`)이 아닌 `summary`만 쓴다.
 - **처리 분할:** 서버 실행 시간 제한 때문에 새 기사는 5건씩 처리하고 진행률을 표시한다. `status`를 기준으로, 중간에 끊겨도 남은 것부터 이어서 처리한다.
 - **부분 실패:** 한 RSS 출처가 실패해도 나머지는 계속 처리하고 실패를 알린다. 처리 실패 기사는 재시도할 수 있다.
 - **Claude API:** 구조화 출력 사용. 기본 모델 `claude-haiku-5-5`, 환경 변수로 교체 가능해야 한다. 원문 발췌에 없는 내용을 만들지 않는다. 기사 본문 페이지는 수집하지 않는다.
