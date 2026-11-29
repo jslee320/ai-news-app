@@ -8,14 +8,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`.
 
-현재는 `create-next-app` 기본 템플릿만 있고 앱 코드는 없다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"는 아직 구현되지 않은 계획이다. 라이브러리(Clerk, Drizzle, rss-parser, `@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
+현재는 1단계(Clerk 로그인과 본인 계정 제한)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(Drizzle, rss-parser, `@anthropic-ai/sdk`, `@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
 
 ## 명령어
 
 ```bash
-npm run dev       # 개발 서버 (http://localhost:3000)
-npm run build     # 프로덕션 빌드 (타입 검사 포함)
-npm run lint      # ESLint
 npx next typegen && npx tsc --noEmit   # 빌드 없이 타입 검사 (typegen이 LayoutProps 등 전역 타입 생성)
 ```
 
@@ -26,13 +23,12 @@ npx next typegen && npx tsc --noEmit   # 빌드 없이 타입 검사 (typegen이
 - `next.config.ts`에 `cacheComponents`와 `partialPrefetching`이 켜져 있다. 요청 시점 데이터(쿠키, 헤더, 인증, DB 조회)는 `<Suspense>` 안에서 읽거나 `"use cache"`로 캐시해야 한다. `GET` Route Handler도 페이지와 같은 프리렌더링 규칙을 따른다.
 - Middleware는 `proxy.ts`로 이름이 바뀌었다. Proxy는 낙관적 확인용이며 이것만으로 인가를 끝내지 않는다.
 - Tailwind 4는 `next.config.ts`의 Turbopack 로더(`@tailwindcss/turbopack`)로 처리한다. PostCSS 설정이나 `tailwind.config`는 없고, 테마는 `app/globals.css`의 `@theme`에 둔다.
-- `src/` 없이 루트의 `app/`을 사용한다. import alias `@/*`는 프로젝트 루트를 가리킨다.
 
 ## 아키텍처 (계획)
 
 흐름: '뉴스 가져오기' 버튼 → RSS 수집 → URL 기준 중복 제거 후 저장 → Claude 번역·요약·분류 → 카드 목록 → 선택한 카드만 Notion 저장.
 
-- **접근 제어:** 허용된 본인 계정 하나만 모든 화면과 **모든 API**에 접근한다(Clerk). 새 가입은 막는다.
+- **접근 제어:** 허용된 본인 계정 하나만 모든 화면과 **모든 API**에 접근한다(Clerk). 새 가입은 막는다. 허용 판정은 `lib/access.ts`(`ALLOWED_USER_ID`). `proxy.ts`가 `/api`를 먼저 막고, 페이지는 각자 `<Suspense>` 안에서 `<AuthGate>`로 감싼다. Route Handler와 Server Action은 안에서도 `auth()`와 `isAllowedUser`로 다시 확인한다.
 - **데이터:** Neon + Drizzle. `categories`, `articles`(`url` 고유, `status`: pending/done/failed, 카테고리 삭제 시 `categoryId`를 비워 '미분류'), `notion_connection`.
 - **처리 분할:** 서버 실행 시간 제한 때문에 새 기사는 5건씩 처리하고 진행률을 표시한다. `status`를 기준으로, 중간에 끊겨도 남은 것부터 이어서 처리한다.
 - **부분 실패:** 한 RSS 출처가 실패해도 나머지는 계속 처리하고 실패를 알린다. 처리 실패 기사는 재시도할 수 있다.
