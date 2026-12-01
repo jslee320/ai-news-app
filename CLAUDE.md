@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 해외 AI 뉴스를 RSS로 가져와 Claude가 한국어로 번역·요약·분류하고, 카드로 보여주며, 고른 기사를 Notion에 저장하는 1인용 웹 앱. 요구사항의 기준 문서는 `PRD.md`, 화면의 기준 문서는 `ui.md`(색상 토큰, 레이아웃, 컴포넌트, 상태별 화면). **화면이나 스타일을 만들거나 고치기 전에 `ui.md`를 읽고 따른다.**
 
-현재는 5단계(카테고리 필터와 관리, 재분류)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"에서 접근 제어, 데이터, RSS 수집, 처리 분할, 부분 실패, Claude API, 카테고리를 뺀 나머지는 아직 구현되지 않은 계획이다. 라이브러리(`@modelcontextprotocol/sdk`)는 해당 단계에서 설치한다.
+현재는 6단계(Notion 저장)까지 구현했다. PRD 9장의 구현 단계를 순서대로 진행하며, **한 단계를 사용자가 확인한 뒤 다음 단계로 넘어간다.** 아래 "아키텍처"는 구현된 내용이다.
 
 ## 명령어
 
@@ -28,7 +28,7 @@ npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으�
 - Middleware는 `proxy.ts`로 이름이 바뀌었다. Proxy는 낙관적 확인용이며 이것만으로 인가를 끝내지 않는다.
 - Tailwind 4는 `next.config.ts`의 Turbopack 로더(`@tailwindcss/turbopack`)로 처리한다. PostCSS 설정이나 `tailwind.config`는 없고, 테마는 `app/globals.css`의 `@theme`에 둔다.
 
-## 아키텍처 (계획)
+## 아키텍처
 
 흐름: '뉴스 가져오기' 버튼 → RSS 수집 → URL 기준 중복 제거 후 저장 → Claude 번역·요약·분류 → 카드 목록 → 선택한 카드만 Notion 저장.
 
@@ -39,7 +39,7 @@ npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으�
 - **부분 실패:** 한 RSS 출처가 실패해도 나머지는 계속 처리하고 실패를 알린다. 처리 실패 기사는 재시도할 수 있다. 거절·잘림·해석 실패만 `failed`로 두고, 키·잔액·한도·서버 오류는 `pending`으로 남긴다.
 - **Claude API:** `lib/summarize.ts`(DB 없음, 테스트 가능). 기사 1건당 요청 1회, 구조화 출력 사용. 키는 `CLAUDE_API_KEY`, 기본 모델 `claude-haiku-5-5`이며 `CLAUDE_MODEL`로 교체한다. `temperature`는 보내지 않는다. 원문 발췌에 없는 내용을 만들지 않는다. 기사 본문 페이지는 수집하지 않는다.
 - **카테고리:** 검사는 `lib/category-input.ts`, 저장은 `lib/categories.ts`, 화면은 `/categories`(추가 모달은 대시보드와 공유). 미분류 재분류는 카테고리만 바꾸며(`lib/process.ts`의 `reclassifyBatch`), 계속 미분류인 기사가 있으므로 남은 수가 아니라 id 커서로 한 번씩만 확인한다. 카테고리가 비어 있으면 모든 기사가 '미분류'가 된다.
-- **Notion:** 호스팅 MCP 서버(`https://mcp.notion.com/mcp`)를 앱이 직접 호출한다. 저장에는 Claude를 거치지 않는다. 도구 이름과 입력 형식은 추측하지 말고 `tools/list`로 확인한다. OAuth 2.0 + PKCE이며, 토큰은 암호화해 DB에 저장하고 갱신 시 새 refresh token을 DB 잠금 아래 저장한다.
+- **Notion:** 앱이 내부 통합 토큰(`NOTION_API_TOKEN`)으로 REST API를 직접 호출해 기존 데이터베이스(`NOTION_DATABASE_ID`)에 추가한다. 요청·변환은 `lib/notion.ts`(DB 없음, 테스트 가능), 기록은 `lib/save-article.ts`. 속성 이름은 데이터베이스 열 이름과 같아야 한다. 만들기 전에 `원문링크`로 조회해 중복을 막는다. 저장에는 Claude를 거치지 않는다. `.mcp.json`이나 Claude Code의 Notion MCP는 앱과 무관하다. `notion_connection` 테이블은 쓰지 않는다.
 
 ## 규칙
 

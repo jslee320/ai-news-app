@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DashboardArticle, DashboardCategory } from "@/lib/news";
+import { paginate } from "@/lib/paginate";
 import { CategoryDialog } from "./category-dialog";
 import { NewsCard } from "./news-card";
+import { Pagination } from "./pagination";
 import { categoryColor, focusRing } from "./styles";
 
 type Filter = number | "all" | "none";
@@ -22,6 +24,8 @@ export function NewsBoard({
 }) {
   const [selected, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
+  const [requestedPage, setPage] = useState(1);
+  const filterNav = useRef<HTMLElement>(null);
 
   const names = new Map(categories.map(({ id, name }) => [id, name]));
   // 선택해 둔 카테고리가 삭제됐으면 '전체'를 보여 준다.
@@ -32,6 +36,14 @@ export function NewsBoard({
     if (filter === "none") return article.categoryId === null;
     return article.categoryId === filter;
   });
+  const { items, page, pageCount, numbers } = paginate(visible, requestedPage);
+
+  // 페이지 아래에서 넘기므로 목록의 처음이 보이게 올린다.
+  function changePage(next: number) {
+    setPage(next);
+    filterNav.current?.scrollIntoView({ block: "start" });
+  }
+
   const filters: { value: Filter; label: string }[] = [
     { value: "all", label: "전체" },
     ...categories.map(({ id, name }) => ({ value: id, label: name })),
@@ -40,13 +52,20 @@ export function NewsBoard({
 
   return (
     <>
-      <nav aria-label="카테고리" className="flex flex-wrap items-center gap-2">
+      <nav
+        ref={filterNav}
+        aria-label="카테고리"
+        className="flex scroll-mt-4 flex-wrap items-center gap-2"
+      >
         {filters.map(({ value, label }) => (
           <button
             key={value}
             type="button"
             aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
+            onClick={() => {
+              setFilter(value);
+              setPage(1);
+            }}
             className={
               typeof value === "number"
                 ? `${categoryChip} ${categoryColor(value)}`
@@ -75,7 +94,7 @@ export function NewsBoard({
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map((article) => (
+          {items.map((article) => (
             <li key={article.id} className="min-w-0">
               <NewsCard
                 article={article}
@@ -88,6 +107,14 @@ export function NewsBoard({
             </li>
           ))}
         </ul>
+      )}
+      {pageCount > 1 && (
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          numbers={numbers}
+          onChange={changePage}
+        />
       )}
     </>
   );

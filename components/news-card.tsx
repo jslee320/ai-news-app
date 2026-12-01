@@ -1,5 +1,6 @@
 import type { DashboardArticle } from "@/lib/news";
 import { RetryButton } from "./retry-button";
+import { SaveButton, SavedButton } from "./save-button";
 import {
   categoryButton,
   categoryColor,
@@ -80,9 +81,7 @@ export function NewsCard({
             </a>
           )}
           {article.notionPageUrl ? (
-            <span className="ml-auto text-sm font-medium text-success">
-              ✓ 저장됨
-            </span>
+            <SavedButton />
           ) : (
             <>
               {article.status === "failed" && (
@@ -93,17 +92,7 @@ export function NewsCard({
                   }
                 />
               )}
-              {done && (
-                // Notion 저장(6단계)은 아직 동작하지 않는다.
-                <button
-                  type="button"
-                  disabled
-                  title="아직 준비 중인 기능입니다."
-                  className={`ml-auto ${secondaryButton}`}
-                >
-                  Notion 저장
-                </button>
-              )}
+              {done && <SaveButton articleId={article.id} />}
             </>
           )}
         </div>
