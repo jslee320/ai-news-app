@@ -22,6 +22,10 @@ npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으�
 
 테스트는 대상 파일 옆에 `*.test.ts`로 둔다. Vitest 설정 파일이 없어 `@/` 별칭과 `server-only` 모듈은 테스트에서 import할 수 없으므로, 테스트할 로직은 DB와 분리하고 상대 경로로 import한다.
 
+## 기능 개발 워크플로
+
+새 기능은 `/news-workflow [브랜치-이름]` 명령(`.claude/commands/news-workflow.md`)으로 시작한다. main 확인 → 브랜치 생성 → 개발 → `완료`/`done` 입력 → 커밋 메시지 확인 → 커밋 후 main 병합 → 작업 요약 순서다. push와 브랜치 삭제는 요청할 때만 한다.
+
 ## Next.js 16 주의점
 
 - `next.config.ts`에 `cacheComponents`와 `partialPrefetching`이 켜져 있다. 요청 시점 데이터(쿠키, 헤더, 인증, DB 조회)는 `<Suspense>` 안에서 읽거나 `"use cache"`로 캐시해야 한다. `GET` Route Handler도 페이지와 같은 프리렌더링 규칙을 따른다.
