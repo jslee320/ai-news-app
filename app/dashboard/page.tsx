@@ -29,7 +29,13 @@ async function Dashboard() {
   return (
     <main className={container}>
       <FetchNewsToolbar>
-        <h1 className="text-xl font-bold">뉴스 {articles.length}건</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-xl font-bold">뉴스</h1>
+          {/* 카테고리·검색과 관계없이 DB에 저장된 전체 기사 수 */}
+          <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-muted">
+            총 {articles.length}개의 뉴스
+          </span>
+        </div>
       </FetchNewsToolbar>
       <NewsBoard articles={articles} categories={categories} />
     </main>
