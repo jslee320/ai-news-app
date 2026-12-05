@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AuthGate } from "@/components/auth-gate";
 import { FetchNewsToolbar } from "@/components/fetch-news-button";
 import { NewsBoard } from "@/components/news-board";
+import { NewsCardSkeleton } from "@/components/news-card-skeleton";
 import { getDashboardData } from "@/lib/news";
 
 export const metadata: Metadata = {
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 
 const container =
   "mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6";
+
+const SKELETON_COUNT = 6;
 
 export default function DashboardPage() {
   return (
@@ -47,11 +50,8 @@ function Skeleton() {
     <main className={container} aria-busy="true">
       <p className="sr-only">불러오는 중…</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3, 4, 5, 6].map((key) => (
-          <div
-            key={key}
-            className="h-64 animate-pulse rounded-xl border border-border bg-surface motion-reduce:animate-none"
-          />
+        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+          <NewsCardSkeleton key={index} />
         ))}
       </div>
     </main>
