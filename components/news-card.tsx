@@ -1,4 +1,5 @@
 import type { DashboardArticle } from "@/lib/news";
+import { DeleteButton } from "./delete-button";
 import { RetryButton } from "./retry-button";
 import { SaveButton, SavedButton } from "./save-button";
 import {
@@ -34,7 +35,7 @@ export function NewsCard({
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <span
           className={`rounded-full px-2.5 py-1 text-xs font-medium ${
             color
@@ -49,6 +50,7 @@ export function NewsCard({
             번역 대기
           </span>
         )}
+        <DeleteButton articleId={article.id} title={title} />
       </div>
       <h2 className="line-clamp-3 text-lg font-semibold leading-snug break-keep wrap-anywhere">
         {title}

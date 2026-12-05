@@ -254,7 +254,7 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc
 
 ```
 ┌──────────────────────────────┐
-│ [모델·연구]                   │  카테고리 배지
+│ [모델·연구]                 ✕ │  카테고리 배지, 삭제 버튼
 │ 한국어 제목 (최대 3줄)         │
 │ 2~3문장 한국어 요약.          │
 │                              │
@@ -285,6 +285,7 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc
 ```
 
 - 요약은 자르지 않고 모두 보여 준다. 카드 높이는 같은 줄에서 맞추고, 하단 영역은 `mt-auto`로 바닥에 붙인다.
+- 오른쪽 위의 ✕ 버튼(`aria-label` '뉴스 삭제: 제목', 보이는 상자는 28px이고 누르는 영역은 40px, 6.2의 위험 색인 빨간 테두리)은 확인 없이 바로 DB에서 기사를 지운다. 삭제 중에는 비활성화하고, 실패하면 배지 줄 아래에 `text-danger`로 알린다. Notion에 저장한 페이지는 남는다.
 - 카테고리가 없으면 배지에 '미분류'라고 쓴다.
 - 저장 중에는 버튼을 비활성화하고 '저장 중…'으로 바꾼다. 저장한 카드는 `text-success`의 비활성 버튼 '✓ 저장됨'을 보여 준다. 다시 저장할 수 없다.
 - 저장에 실패하면 버튼 아래에 `text-danger`로 알린다.
