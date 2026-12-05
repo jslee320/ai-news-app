@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { collectNews } from "@/lib/collect";
+import { removeArticle } from "@/lib/delete-article";
 import { NotionError } from "@/lib/notion";
 import {
   countPending,
@@ -30,6 +31,8 @@ export type ProcessBatchResult =
 export type RetryResult = { ok: true } | Failure;
 
 export type SaveNewsResult = { ok: true } | Failure;
+
+export type DeleteNewsResult = { ok: true } | Failure;
 
 const denied: Failure = { ok: false, message: deniedMessage };
 
@@ -112,5 +115,25 @@ export async function saveToNotion(id: number): Promise<SaveNewsResult> {
     const disconnected =
       error instanceof NotionError && [401, 403, 404].includes(error.status);
     return disconnected ? { ok: false, message: reconnectMessage } : failure;
+  }
+}
+
+export async function deleteArticle(id: number): Promise<DeleteNewsResult> {
+  if (!(await isAllowedRequest())) return denied;
+
+  const failure: Failure = {
+    ok: false,
+    message: "뉴스를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  };
+  // 인자는 클라이언트가 보낸 값이므로 확인한다.
+  if (!Number.isSafeInteger(id)) return failure;
+
+  try {
+    await removeArticle(id);
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    console.error(`기사 ${id} 삭제 실패`, error);
+    return failure;
   }
 }
