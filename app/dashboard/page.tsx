@@ -49,7 +49,7 @@ function Skeleton() {
   return (
     <main className={container} aria-busy="true">
       <p className="sr-only">불러오는 중…</p>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: SKELETON_COUNT }, (_, index) => (
           <NewsCardSkeleton key={index} />
         ))}

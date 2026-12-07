@@ -34,13 +34,18 @@ export function NewsCard({
     article.categoryId === null ? null : categoryColor(article.categoryId);
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5">
+    // hover·포커스 때 테두리가 카테고리 색이 되고 카드가 살짝 떠오른다 (ui.md 6.5).
+    <article
+      className={`group flex h-full flex-col rounded-xl border border-border bg-surface p-6 transition-[translate,box-shadow,border-color] duration-200 ease-out focus-within:shadow-(--card-shadow) hover:-translate-y-0.5 hover:shadow-(--card-shadow) motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        color
+          ? `${color} focus-within:border-(--category) hover:border-(--category)`
+          : "focus-within:border-control hover:border-control"
+      }`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-            color
-              ? `${color} bg-(--category-soft) text-(--category)`
-              : "bg-accent-soft"
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            color ? "bg-(--category-soft) text-(--category)" : "bg-accent-soft"
           }`}
         >
           {categoryName}
@@ -52,34 +57,49 @@ export function NewsCard({
         )}
         <DeleteButton articleId={article.id} title={title} />
       </div>
-      <h2 className="line-clamp-3 text-lg font-semibold leading-snug break-keep wrap-anywhere">
+      <h2 className="mt-4 line-clamp-3 text-xl leading-[1.4] font-bold tracking-[-0.01em] break-keep wrap-anywhere">
         {title}
       </h2>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[13px] leading-5 text-muted">
+        <span className="font-semibold text-foreground">{article.source}</span>
+        {article.publishedAt ? (
+          <time
+            dateTime={article.publishedAt.toISOString()}
+            className="tabular-nums"
+          >
+            {dateFormat.format(article.publishedAt)}
+          </time>
+        ) : (
+          <span>날짜 없음</span>
+        )}
+      </p>
       {article.status === "failed" ? (
-        <p className="text-sm text-danger">번역·요약에 실패했습니다.</p>
+        <p className="mt-4 text-sm font-medium text-danger">
+          번역·요약에 실패했습니다.
+        </p>
       ) : (
         body && (
-          <p className="text-[15px] leading-7 break-keep wrap-anywhere">
+          <p className="mt-4 text-[15px] leading-7 text-body break-keep wrap-anywhere">
             {body}
           </p>
         )
       )}
-      <div className="mt-auto flex flex-col gap-3 border-t border-border pt-3">
-        <p className="text-sm text-muted">
-          {article.source} ·{" "}
-          {article.publishedAt
-            ? dateFormat.format(article.publishedAt)
-            : "날짜 없음"}
-        </p>
-        <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+      <div className="mt-auto pt-5">
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
           {isWebUrl(article.url) && (
             <a
               href={article.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`text-sm font-medium text-accent hover:underline ${focusRing}`}
+              className={`inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline ${focusRing}`}
             >
-              원문 보기 ↗
+              원문 보기
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              >
+                ↗
+              </span>
             </a>
           )}
           {article.notionPageUrl ? (

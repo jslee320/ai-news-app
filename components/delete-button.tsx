@@ -36,7 +36,7 @@ export function DeleteButton({
         disabled={deleting}
         aria-label={`뉴스 삭제: ${title}`}
         title="삭제"
-        className={`relative -my-0.5 ml-auto inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-danger text-danger hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 after:absolute after:-inset-1.5 ${focusRing}`}
+        className={`relative -my-0.5 ml-auto inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-muted transition-colors hover:border-danger hover:text-danger focus-visible:border-danger focus-visible:text-danger disabled:cursor-not-allowed disabled:opacity-50 after:absolute after:-inset-1.5 ${focusRing}`}
       >
         <svg
           aria-hidden="true"
