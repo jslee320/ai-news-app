@@ -118,7 +118,7 @@ export function NewsBoard({
           </p>
         )
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {items.map((article) => (
             <li key={article.id} className="min-w-0">
               <NewsCard

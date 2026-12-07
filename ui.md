@@ -19,6 +19,7 @@
 | `background` | 페이지 바탕 | `#f7f7f8` | `#0f1012` |
 | `surface` | 카드, 헤더, 모달 | `#ffffff` | `#18191c` |
 | `foreground` | 제목, 본문 | `#18181b` | `#ececee` |
+| `body` | 카드 요약 (제목보다 한 단계 옅게) | `#3f3f46` | `#c9cad1` |
 | `muted` | 출처, 날짜, 설명 | `#5f6068` | `#a1a2ab` |
 | `border` | 카드·구분선 (장식) | `#e4e4e7` | `#2c2d32` |
 | `control` | 입력칸·칩·보조 버튼 테두리 | `#85868f` | `#6b6c75` |
@@ -57,6 +58,7 @@
   --background: #f7f7f8;
   --surface: #ffffff;
   --foreground: #18181b;
+  --body: #3f3f46;
   --muted: #5f6068;
   --border: #e4e4e7;
   --control: #85868f;
@@ -65,6 +67,7 @@
   --accent-soft: #e8eefc;
   --success: #166534;
   --danger: #b91c1c;
+  --card-shadow: 0 10px 28px rgb(24 24 27 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,6 +75,7 @@
     --background: #0f1012;
     --surface: #18191c;
     --foreground: #ececee;
+    --body: #c9cad1;
     --muted: #a1a2ab;
     --border: #2c2d32;
     --control: #6b6c75;
@@ -80,6 +84,7 @@
     --accent-soft: #1c2740;
     --success: #6ee7a0;
     --danger: #fca5a5;
+    --card-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -87,6 +92,7 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-body: var(--body);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-control: var(--control);
@@ -115,8 +121,9 @@ body {
 |---|---|
 | 앱 이름 | `text-lg font-bold` |
 | 화면·모달 제목 | `text-xl font-bold` |
-| 카드 제목 | `text-lg font-semibold leading-snug` |
-| 요약 본문 | `text-[15px] leading-7` |
+| 카드 제목 | `text-xl font-bold leading-[1.4] tracking-[-0.01em]` |
+| 요약 본문 | `text-[15px] leading-7 text-body` |
+| 카드의 출처·날짜 | `text-[13px] leading-5` (출처 `font-semibold text-foreground`, 날짜 `text-muted tabular-nums`) |
 | 버튼, 칩, 입력칸 | `text-sm font-medium` |
 | 출처·날짜·도움말 | `text-sm text-muted` |
 | 배지 | `text-xs font-medium` |
@@ -132,10 +139,10 @@ body {
 | 콘텐츠 최대 너비 | `mx-auto w-full max-w-6xl` |
 | 좌우 여백 | `px-4 sm:px-6` |
 | 영역 사이 간격 | `gap-6` |
-| 카드 그리드 | `grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3` |
-| 카드 안쪽 여백 | `p-5` |
+| 카드 그리드 | `grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3` |
+| 카드 안쪽 여백 | `p-6` |
 | 모서리 | 카드·모달 `rounded-xl`, 버튼·입력칸 `rounded-lg`, 칩·배지 `rounded-full` |
-| 그림자 | 모달에만 `shadow-xl` |
+| 그림자 | 모달의 `shadow-xl`, 카드 hover·포커스의 `shadow-(--card-shadow)`만 |
 
 ## 5. 화면 구성
 
@@ -256,38 +263,26 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc
 
 ```
 ┌──────────────────────────────┐
-│ [모델·연구]                 ✕ │  카테고리 배지, 삭제 버튼
-│ 한국어 제목 (최대 3줄)         │
-│ 2~3문장 한국어 요약.          │
+│ [모델·연구]                 ✕ │  분류, 삭제
 │                              │
-│ TechCrunch · 2026. 11. 29.   │  출처 · 발행일
-│ 원문 보기 ↗    [Notion 저장]  │
+│ 한국어 제목 (최대 3줄)         │  가장 크고 굵게
+│ TechCrunch   2026. 11. 29.   │  출처, 발행일
+│                              │
+│ 2~3문장 한국어 요약.          │  본문
+│                              │
+│ ──────────────────────────── │
+│ 원문 보기 ↗    [Notion 저장]  │  행동
 └──────────────────────────────┘
 ```
 
-```tsx
-<article className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5">
-  <span className="category-1 self-start rounded-full bg-(--category-soft) px-2.5 py-1 text-xs font-medium text-(--category)">
-    모델·연구
-  </span>
-  <h2 className="line-clamp-3 break-keep wrap-anywhere text-lg font-semibold leading-snug">
-    {titleKo}
-  </h2>
-  <p className="break-keep wrap-anywhere text-[15px] leading-7">{summaryKo}</p>
-  <div className="mt-auto flex flex-col gap-3 border-t border-border pt-3">
-    <p className="text-sm text-muted">TechCrunch · 2026. 11. 29.</p>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:underline {focus}">
-        원문 보기 ↗
-      </a>
-      {/* 보조 버튼 'Notion 저장' */}
-    </div>
-  </div>
-</article>
-```
+구현은 `components/news-card.tsx`, 자리 표시는 `components/news-card-skeleton.tsx`다. 배치를 바꾸면 둘 다 고친다.
 
+- 읽는 순서는 **분류 → 제목 → 출처 → 요약 → 행동**이다. 제목과 출처는 붙이고(`mt-2`), 다른 묶음 사이는 `mt-4` 이상 띄운다.
+- 출처와 날짜는 가운뎃점 없이 간격(`gap-x-3`)과 굵기로 구분한다. 날짜는 `<time>`으로 쓴다.
+- hover하거나 카드 안에 포커스가 있으면 테두리가 카테고리 색(미분류는 `control`)이 되고 `shadow-(--card-shadow)`가 생긴다. hover 때만 2px 떠오르고 '↗'가 오른쪽 위로 움직인다. 전환은 200ms이며 `motion-reduce`에서는 움직이지 않는다.
+- 카드 전체는 링크가 아니다. 원문은 '원문 보기'로 연다.
 - 요약은 자르지 않고 모두 보여 준다. 카드 높이는 같은 줄에서 맞추고, 하단 영역은 `mt-auto`로 바닥에 붙인다.
-- 오른쪽 위의 ✕ 버튼(`aria-label` '뉴스 삭제: 제목', 보이는 상자는 28px이고 누르는 영역은 40px, 6.2의 위험 색인 빨간 테두리)은 확인 없이 바로 DB에서 기사를 지운다. 삭제 중에는 비활성화하고, 실패하면 배지 줄 아래에 `text-danger`로 알린다. Notion에 저장한 페이지는 남는다.
+- 오른쪽 위의 ✕ 버튼(`aria-label` '뉴스 삭제: 제목', 보이는 상자는 28px이고 누르는 영역은 40px, 평소에는 테두리 없이 `muted`, hover·포커스 때 `danger` 글자와 테두리)은 확인 없이 바로 DB에서 기사를 지운다. 삭제 중에는 비활성화하고, 실패하면 배지 줄 아래에 `text-danger`로 알린다. Notion에 저장한 페이지는 남는다.
 - 카테고리가 없으면 배지에 '미분류'라고 쓴다.
 - 저장 중에는 버튼을 비활성화하고 '저장 중…'으로 바꾼다. 저장한 카드는 `text-success`의 비활성 버튼 '✓ 저장됨'을 보여 준다. 다시 저장할 수 없다.
 - 저장에 실패하면 버튼 아래에 `text-danger`로 알린다.
