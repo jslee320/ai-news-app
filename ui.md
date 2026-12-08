@@ -303,6 +303,13 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc
 - 적용 중에는 '초기화' 버튼과 "'검색어' 검색 결과 N건"을 보여 준다. 결과가 없으면 "'검색어' 검색 결과가 없습니다."
 - 빈 검색어로 검색하면 전체를 다시 보여 준다.
 
+### 6.8 푸터
+
+- 로그인·접근 거부 화면을 포함한 모든 화면 아래에 둔다. 구현은 `components/footer.tsx`이며 `app/layout.tsx`에서 렌더링한다.
+- 문구는 "Copyright 2026 AI 뉴스 편집기. Powered by Claude." 한 줄이고 링크는 없다.
+- 헤더와 같은 `bg-surface`에 위쪽 구분선(`border-t border-border`)을 두고, 글자는 `text-sm text-muted`로 가운데 정렬한다.
+- 내용이 짧으면 화면 바닥에 붙고(`mt-auto`), 길면 내용 뒤에 온다. 화면에 고정하지 않는다.
+
 ## 7. 상태별 화면
 
 | 상황 | 표시 | 문구 예 |
