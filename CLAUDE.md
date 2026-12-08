@@ -43,6 +43,7 @@ npx vitest run lib/rss.test.ts -t "24시간"   # 파일과 테스트 이름으�
 - **부분 실패:** 한 RSS 출처가 실패해도 나머지는 계속 처리하고 실패를 알린다. 처리 실패 기사는 재시도할 수 있다. 거절·잘림·해석 실패만 `failed`로 두고, 키·잔액·한도·서버 오류는 `pending`으로 남긴다.
 - **Claude API:** `lib/summarize.ts`(DB 없음, 테스트 가능). 기사 1건당 요청 1회, 구조화 출력 사용. 키는 `CLAUDE_API_KEY`, 기본 모델 `claude-haiku-5-5`이며 `CLAUDE_MODEL`로 교체한다. `temperature`는 보내지 않는다. 원문 발췌에 없는 내용을 만들지 않는다. 기사 본문 페이지는 수집하지 않는다.
 - **카테고리:** 검사는 `lib/category-input.ts`, 저장은 `lib/categories.ts`, 화면은 `/categories`(추가 모달은 대시보드와 공유). 미분류 재분류는 카테고리만 바꾸며(`lib/process.ts`의 `reclassifyBatch`), 계속 미분류인 기사가 있으므로 남은 수가 아니라 id 커서로 한 번씩만 확인한다. 카테고리가 비어 있으면 모든 기사가 '미분류'가 된다.
+- **다크 모드:** `<html>`의 `.dark` 클래스로 바뀐다(`app/globals.css`의 `@custom-variant dark`, 토큰은 `:root.dark`). 처음엔 시스템 설정을 따르고, `components/theme-toggle.tsx`가 클래스를 바꾸고 `localStorage`에 저장한다. 깜빡임 방지 스크립트는 `lib/theme.ts`이며 `app/layout.tsx`의 `<head>`에서 실행한다. 클라이언트 모듈에서 내보낸 값은 서버 컴포넌트에서 문자열로 쓸 수 없으므로 스크립트를 `lib/`에 둔다.
 - **Notion:** 앱이 내부 통합 토큰(`NOTION_API_TOKEN`)으로 REST API를 직접 호출해 기존 데이터베이스(`NOTION_DATABASE_ID`)에 추가한다. 요청·변환은 `lib/notion.ts`(DB 없음, 테스트 가능), 기록은 `lib/save-article.ts`. 속성 이름은 데이터베이스 열 이름과 같아야 한다. 만들기 전에 `원문링크`로 조회해 중복을 막는다. 저장에는 Claude를 거치지 않는다. `.mcp.json`이나 Claude Code의 Notion MCP는 앱과 무관하다. `notion_connection` 테이블은 쓰지 않는다.
 
 ## 규칙
