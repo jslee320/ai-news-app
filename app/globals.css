@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* dark: 변형을 시스템 설정이 아닌 <html>의 .dark 클래스에 맞춘다.
+   클래스는 layout.tsx의 테마 스크립트와 ThemeToggle이 붙이고 뗀다. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* 색상 토큰의 기준은 ui.md 2장 */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --background: #f7f7f8;
   --surface: #ffffff;
   --foreground: #18181b;
@@ -18,22 +22,22 @@
   --card-shadow: 0 10px 28px rgb(24 24 27 / 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f1012;
-    --surface: #18191c;
-    --foreground: #ececee;
-    --body: #c9cad1;
-    --muted: #a1a2ab;
-    --border: #2c2d32;
-    --control: #6b6c75;
-    --accent: #8ab4ff;
-    --accent-foreground: #0b1220;
-    --accent-soft: #1c2740;
-    --success: #6ee7a0;
-    --danger: #fca5a5;
-    --card-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
-  }
+/* 다크 테마. <html class="dark">일 때 토큰 값을 바꾼다. */
+:root.dark {
+  color-scheme: dark;
+  --background: #0f1012;
+  --surface: #18191c;
+  --foreground: #ececee;
+  --body: #c9cad1;
+  --muted: #a1a2ab;
+  --border: #2c2d32;
+  --control: #6b6c75;
+  --accent: #8ab4ff;
+  --accent-foreground: #0b1220;
+  --accent-soft: #1c2740;
+  --success: #6ee7a0;
+  --danger: #fca5a5;
+  --card-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
 }
 
 /* 카테고리 색 (ui.md 2장). .category-N이 --category와 --category-soft를 정한다. */
@@ -46,16 +50,14 @@
 .category-7 { --category: #92400e; --category-soft: #fffbeb; }
 .category-8 { --category: #0e7490; --category-soft: #ecfeff; }
 
-@media (prefers-color-scheme: dark) {
-  .category-1 { --category: #c4b5fd; --category-soft: #231c3d; }
-  .category-2 { --category: #5eead4; --category-soft: #102b29; }
-  .category-3 { --category: #fdba74; --category-soft: #33200f; }
-  .category-4 { --category: #fda4af; --category-soft: #35161d; }
-  .category-5 { --category: #bef264; --category-soft: #1f2a0f; }
-  .category-6 { --category: #f0abfc; --category-soft: #321536; }
-  .category-7 { --category: #fcd34d; --category-soft: #302608; }
-  .category-8 { --category: #67e8f9; --category-soft: #0c2a31; }
-}
+.dark .category-1 { --category: #c4b5fd; --category-soft: #231c3d; }
+.dark .category-2 { --category: #5eead4; --category-soft: #102b29; }
+.dark .category-3 { --category: #fdba74; --category-soft: #33200f; }
+.dark .category-4 { --category: #fda4af; --category-soft: #35161d; }
+.dark .category-5 { --category: #bef264; --category-soft: #1f2a0f; }
+.dark .category-6 { --category: #f0abfc; --category-soft: #321536; }
+.dark .category-7 { --category: #fcd34d; --category-soft: #302608; }
+.dark .category-8 { --category: #67e8f9; --category-soft: #0c2a31; }
 
 @theme inline {
   --color-background: var(--background);

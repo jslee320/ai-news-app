@@ -12,7 +12,7 @@
 
 ## 2. 색상
 
-시스템 설정에 따라 라이트·다크가 바뀐다. 색은 아래 토큰으로만 쓰고, 컴포넌트에 `bg-blue-600`, `text-gray-500` 같은 팔레트 색이나 `dark:` 변형을 직접 쓰지 않는다.
+라이트·다크는 `<html>`의 `.dark` 클래스로 바뀐다. 처음에는 시스템 설정을 따르고, 헤더 오른쪽 끝의 테마 토글(6.1)을 누를 때마다 바뀌며 고른 값은 `localStorage`의 `theme`에 남는다. 그리기 전에 `app/layout.tsx`의 테마 스크립트(`lib/theme.ts`)가 클래스를 붙여 깜빡임을 막는다. 색은 아래 토큰으로만 쓰고, 컴포넌트에 `bg-blue-600`, `text-gray-500` 같은 팔레트 색이나 `dark:` 변형을 직접 쓰지 않는다. 예외로 `dark:`는 테마 토글의 아이콘처럼 테마에 따라 보이거나 숨기는 데만 쓴다.
 
 | 토큰 | 용도 | 라이트 | 다크 |
 |---|---|---|---|
@@ -53,8 +53,10 @@
 ```css
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --background: #f7f7f8;
   --surface: #ffffff;
   --foreground: #18181b;
@@ -70,22 +72,22 @@
   --card-shadow: 0 10px 28px rgb(24 24 27 / 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f1012;
-    --surface: #18191c;
-    --foreground: #ececee;
-    --body: #c9cad1;
-    --muted: #a1a2ab;
-    --border: #2c2d32;
-    --control: #6b6c75;
-    --accent: #8ab4ff;
-    --accent-foreground: #0b1220;
-    --accent-soft: #1c2740;
-    --success: #6ee7a0;
-    --danger: #fca5a5;
-    --card-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
-  }
+/* <html class="dark">일 때. 카테고리 색도 .dark .category-N으로 바꾼다. */
+:root.dark {
+  color-scheme: dark;
+  --background: #0f1012;
+  --surface: #18191c;
+  --foreground: #ececee;
+  --body: #c9cad1;
+  --muted: #a1a2ab;
+  --border: #2c2d32;
+  --control: #6b6c75;
+  --accent: #8ab4ff;
+  --accent-foreground: #0b1220;
+  --accent-soft: #1c2740;
+  --success: #6ee7a0;
+  --danger: #fca5a5;
+  --card-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -186,10 +188,12 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc
 <header className="border-b border-border bg-surface">
   <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
     <span className="text-lg font-bold">AI 뉴스 편집기</span>
-    {/* 메뉴 링크(text-sm text-muted hover:text-foreground)와 Clerk <UserButton /> */}
+    {/* 메뉴 링크(text-sm text-muted hover:text-foreground), Clerk <UserButton />, 맨 오른쪽에 <ThemeToggle /> */}
   </div>
 </header>
 ```
+
+테마 토글(`components/theme-toggle.tsx`)은 `size-9 rounded-lg` 보조 버튼 모양의 아이콘 버튼이다. 라이트에서는 달, 다크에서는 해 아이콘을 보이고, 화면 읽기 프로그램에는 '다크 모드로 전환'/'라이트 모드로 전환'으로 읽힌다. 헤더가 없는 로그인·접근 불가 화면에서는 오른쪽 위(`absolute top-3 right-4 sm:right-6`)에 둔다.
 
 ### 6.2 버튼
 

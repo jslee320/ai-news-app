@@ -4,6 +4,7 @@ import Link from "next/link";
 import { isAllowedUser } from "@/lib/access";
 import { SignInScreen } from "./sign-in-screen";
 import { focusRing } from "./styles";
+import { ThemeToggle } from "./theme-toggle";
 
 // 보호할 화면은 페이지마다 <Suspense> 안에서 이 컴포넌트로 감싼다.
 // 레이아웃은 이동할 때 다시 렌더링되지 않으므로 레이아웃에 두지 않는다.
@@ -28,6 +29,7 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
               카테고리 관리
             </Link>
             <UserButton />
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -38,7 +40,8 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
 
 function Forbidden({ userId }: { userId: string }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+    <main className="relative flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <ThemeToggle className="absolute top-3 right-4 sm:right-6" />
       <h1 className="text-2xl font-semibold">접근할 수 없는 계정입니다</h1>
       {!process.env.ALLOWED_USER_ID?.trim() && (
         <p>
